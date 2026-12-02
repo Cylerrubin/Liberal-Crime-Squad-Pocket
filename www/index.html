@@ -1017,25 +1017,51 @@ function moveBase(id){
 
 /* ---------- interface ---------- */
 const $=s=>document.querySelector(s);
-const SND={on:true,mus:true,cache:{},last:{},cur:null,curName:'',lastLog:0};
+const SND={on:true,mus:true,last:{},playing:'',node:null,tok:0,lastLog:0};
 try{const v=JSON.parse(localStorage.getItem('lcs-snd'));if(v){SND.on=v.on!==false;SND.mus=v.mus!==false;}}catch(e){}
 function sndSave(){try{localStorage.setItem('lcs-snd',JSON.stringify({on:SND.on,mus:SND.mus}));}catch(e){}}
+/* All audio goes through Web Audio, not <audio> elements. Media elements make a phone hand the
+   game its audio focus, which pauses podcasts and music in other apps. Web Audio mixes in instead.
+   Everything stops and the audio engine is suspended whenever the page is hidden. */
+let AC=null; const BUF={};
+function actx(){
+  if(AC)return AC;
+  const C=window.AudioContext||window.webkitAudioContext; if(!C)return null;
+  try{AC=new C();}catch(e){return null;}
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+  return AC;
+}
+function sndBytes(url){
+  const viaXhr=()=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('GET',url);x.responseType='arraybuffer';x.onload=()=>x.response&&x.response.byteLength?res(x.response):rej(new Error('empty'));x.onerror=()=>rej(new Error('xhr'));x.send();});
+  try{return fetch(url).then(r=>{if(!r.ok)throw new Error('http');return r.arrayBuffer();}).catch(viaXhr);}catch(e){return viaXhr();}
+}
+function sndBuf(n){
+  if(BUF[n])return BUF[n];
+  const k='snd/'+n+'.mp3',url=(typeof EMB!=='undefined'&&EMB[k])||k,c=actx();
+  BUF[n]=sndBytes(url).then(b=>new Promise((res,rej)=>c.decodeAudioData(b,res,rej))).catch(()=>null);
+  return BUF[n];
+}
+function sndPlay(buf,vol,loop){
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!loop;g.gain.value=vol;s.connect(g);g.connect(AC.destination);s.start();return s;
+}
 function sfx(n,vol){
-  if(!SND.on)return; const now=Date.now(); if(now-(SND.last[n]||0)<110)return; SND.last[n]=now;
-  try{const a=SND.cache[n]||(SND.cache[n]=new Audio('snd/'+n+'.mp3')),c=a.cloneNode();c.volume=vol||0.6;const p=c.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+  if(!SND.on||document.hidden)return; const now=Date.now(); if(now-(SND.last[n]||0)<110)return; SND.last[n]=now;
+  const c=actx(); if(!c)return; if(c.state==='suspended')c.resume().catch(()=>{});
+  sndBuf(n).then(b=>{if(b&&SND.on&&!document.hidden)try{sndPlay(b,vol||0.6,false);}catch(e){}});
 }
+function stopMusic(){SND.tok++;if(SND.node){try{SND.node.stop();}catch(e){}SND.node=null;}SND.playing='';}
 function music(n){
-  try{
-    if(n===SND.curName&&SND.cur){
-      if(!SND.mus)SND.cur.pause();
-      else if(SND.cur.paused){const p=SND.cur.play();if(p&&p.catch)p.catch(()=>{});}
-      return;
-    }
-    if(SND.cur)SND.cur.pause(); SND.curName=n; SND.cur=null; if(!n)return;
-    const a=new Audio('snd/m-'+n+'.mp3');a.loop=true;a.volume=0.22;SND.cur=a;
-    if(SND.mus){const p=a.play();if(p&&p.catch)p.catch(()=>{});}
-  }catch(e){}
+  const want=SND.mus&&!document.hidden?n:'';
+  if(want===SND.playing)return;
+  stopMusic(); if(!want)return;
+  const c=actx(); if(!c)return; if(c.state==='suspended')c.resume().catch(()=>{});
+  SND.playing=want; const tok=SND.tok;
+  sndBuf('m-'+want).then(b=>{if(b&&tok===SND.tok&&SND.mus&&!document.hidden)try{SND.node=sndPlay(b,0.22,true);}catch(e){}});
 }
+function sndSleep(){stopMusic();if(AC&&AC.state==='running')AC.suspend().catch(()=>{});}
+function sndWake(){if(AC&&AC.state==='suspended'&&(SND.on||SND.mus))AC.resume().catch(()=>{});music(mode());}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sndSleep();else sndWake();});
+window.addEventListener('pagehide',sndSleep);
 const mode=()=>S&&S.raid?(S.raid.chase?'chase':'raid'):'city';
 const RSND=[[/Sirens|alarm|Gunfire|screams for security|Backup arrives/i,'alarm',0.5],[/spots the squad|walks straight into|startup chime|lock rattles/,'alert',0.6],[/Click\. The lock/,'unlock',0.8],[/petty cash/,'coin',0.8],[/weapons locker|takes the /,'grab',0.8],[/copies everything/,'blip',0.6],[/fires the|empties the|rattles off|shoots |shot dead|shoots out/,'gun',0.5],[/arrested|goes down/,'bad',0.6],[/punch|swings|swats|smashes|slashes|jabs|taser|sprays paint|misses|clubs|banged up|clips a fruit|dumpster/,'punch',0.7],[/bundled into/,'grab',0.8]];
 const LSND=[[/Every law is Elite Liberal/,'win',0.7],[/^Raid on .* succeeds|wrecks the|storms the|shoots its way/,'win',0.6],[/ends in disaster|is killed|bleeds out|executed|shoot up|purge the safehouse|safehouse falls/,'fail',0.6],[/Police surround|storm the building/,'alarm',0.5],[/Congress|proposition|amendment|elections?:|Presidential|Trial:/,'vote',0.5],[/Guardian hits/,'paper',0.8],[/recruits|sleeper agent|sends over|walks free/,'good',0.5],[/arrested/,'bad',0.5]];
@@ -1378,8 +1404,8 @@ document.addEventListener('click',e=>{
   if(e.target.id==='city'){cityTap(e);return;}
   const b=e.target.closest('[data-act]'); if(!b||b.disabled)return;
   const a=b.dataset.act,v=b.dataset.v,m=b.dataset.m&&S.members.find(x=>x.id===b.dataset.m);
-  if(a==='tsnd'){SND.on=!SND.on;sndSave();renderTop();sfx('tap',0.5);return;}
-  if(a==='tmus'){SND.mus=!SND.mus;sndSave();music(mode());renderTop();return;}
+  if(a==='tsnd'){SND.on=!SND.on;sndSave();renderTop();sfx('tap',0.5);if(!SND.mus&&!SND.on&&AC)AC.suspend().catch(()=>{});return;}
+  if(a==='tmus'){SND.mus=!SND.mus;sndSave();music(mode());if(!SND.mus&&!SND.on&&AC)AC.suspend().catch(()=>{});renderTop();return;}
   music(mode());
   sfx(a==='tab'||a==='dist'?'switch':a==='endday'||a==='week'||a==='siege'?'day':a==='raid'?'door':'tap',0.5);
   vib(10);

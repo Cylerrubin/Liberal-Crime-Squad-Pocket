@@ -38,6 +38,25 @@ public class MainActivity extends Activity {
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html");
     }
 
+    /** Leaving the app stops the game's scripts and sound until it is opened again. */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) {
+            web.onPause();
+            web.pauseTimers();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.resumeTimers();
+            web.onResume();
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (web != null && web.canGoBack()) {
