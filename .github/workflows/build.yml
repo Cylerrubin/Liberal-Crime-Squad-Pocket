@@ -61,8 +61,21 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack the game into one file
+        run: python3 tools/make_single.py www LCS-Pocket.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCS-Pocket-Browser
+          path: LCS-Pocket.html
+          if-no-files-found: error
+          retention-days: 1
+
   release:
-    needs: [windows, android]
+    needs: [windows, android, browser]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +88,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/LCS-Pocket.exe out/LCS-Pocket.apk \
+          gh release create latest out/LCS-Pocket.exe out/LCS-Pocket.apk out/LCS-Pocket.html \
             --title "Latest build" \
-            --notes "Built automatically from the newest version of the game. LCS-Pocket.exe is for Windows. LCS-Pocket.apk is for Android." \
+            --notes "Built automatically from the newest version of the game. LCS-Pocket.exe is for Windows. LCS-Pocket.apk is for Android. LCS-Pocket.html opens in any browser." \
             --target "${{ github.sha }}"
+
+  # Publishes www/ as a web page. This only works once GitHub Pages is switched on
+  # for the repo (Settings, Pages, Source: GitHub Actions). Until then this job is
+  # allowed to fail without affecting the downloads.
+  pages:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploy
+        uses: actions/deploy-pages@v4

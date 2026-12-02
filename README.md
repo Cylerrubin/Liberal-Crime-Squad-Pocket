@@ -11,6 +11,12 @@ Grab the newest build from the **Releases** page:
 - `LCS-Pocket.exe` for Windows. Download and run it. Nothing to install.
 - `LCS-Pocket.apk` for Android. Download it on your phone and open it. Android
   will ask you to allow installing apps from your browser or file manager.
+- `LCS-Pocket.html` for any browser. Download it and open it. The art and
+  sound are built into the one file, so it also works offline.
+
+If GitHub Pages is switched on for this repo, the game also plays straight from
+https://cylerrubin.github.io/Liberal-Crime-Squad-Pocket/ with nothing to
+download.
 
 The Android app is a test build signed with a throwaway key, so each new build
 has to be installed fresh: uninstall the old one first. That also clears its
@@ -21,6 +27,7 @@ saved game.
 - `www/` is the whole game: one HTML file plus its art and sound.
 - `desktop/` wraps the game as a Windows program.
 - `android/` wraps the game as an Android app.
+- `tools/make_single.py` packs the game into the one-file browser version.
 - `.github/workflows/build.yml` builds both whenever `main` changes and
   publishes them as the `latest` release.
 
