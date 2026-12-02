@@ -3,8 +3,8 @@ const path = require('path');
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 520,
-    height: 900,
+    width: 1180,
+    height: 860,
     minWidth: 380,
     minHeight: 600,
     backgroundColor: '#14162a',
