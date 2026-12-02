@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Copy the game into the desktop app
+        shell: bash
+        run: cp -r www desktop/www
+      - name: Install packaging tools
+        working-directory: desktop
+        run: npm install
+      - name: Build the Windows program
+        working-directory: desktop
+        run: npx electron-builder --win portable --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCS-Pocket-Windows
+          path: desktop/dist/LCS-Pocket.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Copy the game into the Android app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp -r www android/app/src/main/assets/www
+      - name: Build the Android app
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - name: Rename the app file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk LCS-Pocket.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCS-Pocket-Android
+          path: LCS-Pocket.apk
+          if-no-files-found: error
+
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/LCS-Pocket.exe out/LCS-Pocket.apk \
+            --title "Latest build" \
+            --notes "Built automatically from the newest version of the game. LCS-Pocket.exe is for Windows. LCS-Pocket.apk is for Android." \
+            --target "${{ github.sha }}"

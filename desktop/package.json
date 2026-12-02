@@ -1,0 +1,21 @@
+{
+  "name": "lcs-pocket",
+  "version": "1.0.0",
+  "description": "Liberal Crime Squad Pocket, desktop build",
+  "main": "main.js",
+  "author": "Cylerrubin",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": { "start": "electron ." },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.cylerrubin.lcspocket",
+    "productName": "LCS Pocket",
+    "files": ["main.js", "www/**"],
+    "win": { "target": "portable" },
+    "portable": { "artifactName": "LCS-Pocket.exe" }
+  }
+}
