@@ -216,18 +216,18 @@ function travel(to){
 }
 const LAWS0=[-1,-2,0,-2,-1,-1,-2,-1,-1,-2,-1,0,-1,-2,-1,-1,-1,-2,-1,-1,-2,-1,-2,0];
 const FOES={
- guard:{name:'security guard',hp:8,atk:[1,3],verb:'clubs',lethal:false},
- cop:{name:'officer',hp:10,atk:[2,5],verb:'shoots',lethal:true,drop:'revolver'},
- agent:{name:'federal agent',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'revolver'},
- merc:{name:'hired gun',hp:12,atk:[2,6],verb:'shoots',lethal:true,drop:'shotgun'},
- ccs:{name:'CCS vigilante',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'shotgun'},
- fireman:{name:'fireman',hp:11,atk:[2,5],verb:'swings an axe at',lethal:true,drop:'axe'},
- swat:{name:'SWAT officer',hp:14,atk:[3,7],verb:'shoots',lethal:true,drop:'carbine'},
- beast:{name:'escaped experiment',hp:10,atk:[2,5],verb:'bites',lethal:false},
- bouncer:{name:'bouncer',hp:13,atk:[2,4],verb:'shoves',lethal:false},
- gang:{name:'gang member',hp:9,atk:[2,5],verb:'shoots',lethal:true,drop:'revolver'},
- scs:{name:'Comrade Squad enforcer',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'ak'},
- soldier:{name:'soldier',hp:14,atk:[3,7],verb:'shoots',lethal:true,drop:'ak'}
+ guard:{wis:3,name:'security guard',hp:8,atk:[1,3],verb:'clubs',lethal:false},
+ cop:{pro:1,wis:5,name:'officer',hp:10,atk:[2,5],verb:'shoots',lethal:true,drop:'revolver'},
+ agent:{pro:1,wis:8,name:'federal agent',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'revolver'},
+ merc:{pro:1,wis:5,name:'hired gun',hp:12,atk:[2,6],verb:'shoots',lethal:true,drop:'shotgun'},
+ ccs:{pro:1,wis:6,name:'CCS vigilante',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'shotgun'},
+ fireman:{wis:4,name:'fireman',hp:11,atk:[2,5],verb:'swings an axe at',lethal:true,drop:'axe'},
+ swat:{pro:1,wis:7,name:'SWAT officer',hp:14,atk:[3,7],verb:'shoots',lethal:true,drop:'carbine'},
+ beast:{animal:1,wis:0,name:'escaped experiment',hp:10,atk:[2,5],verb:'bites',lethal:false},
+ bouncer:{wis:4,name:'bouncer',hp:13,atk:[2,4],verb:'shoves',lethal:false},
+ gang:{wis:3,name:'gang member',hp:9,atk:[2,5],verb:'shoots',lethal:true,drop:'revolver'},
+ scs:{pro:1,wis:6,name:'Comrade Squad enforcer',hp:12,atk:[3,6],verb:'shoots',lethal:true,drop:'ak'},
+ soldier:{pro:1,wis:5,name:'soldier',hp:14,atk:[3,7],verb:'shoots',lethal:true,drop:'ak'}
 };
 const WEAPONS={
  fists:{name:'Bare hands',dmg:[1,2],skill:'brawl',use:'throws a punch'},
@@ -316,7 +316,7 @@ const ACTS={
  steal:{name:'Steal a car',desc:'Security. A chance at a getaway vehicle, or a better one. Draws heat, and getting caught means arrest.'},
  fund:{name:'Fundraise',desc:'Persuasion. Bake sales and tote bags for cash.'},
  hack:{name:'Hack',desc:'Tech. Now and then lands cash or a damaging leak. Failures draw heat.',issue:1},
- recruit:{name:'Recruit',desc:'Persuasion. A chance each day to add a member (up to your safehouse limit).'},
+ recruit:{name:'Recruit',desc:'Persuasion. A chance each day to meet someone promising. They join after a few good meetings.'},
  train:{name:'Take classes',desc:'$15 a day at the university extension. Study one skill.',train:1}
 };
 const GEAR=[
@@ -377,7 +377,7 @@ const QUESTIONS=[
 function applyBackground(ans){const f=S.members[0];(ans||[]).forEach((a,i)=>{const c=QUESTIONS[i]&&QUESTIONS[i].c[a];if(c)c.fx(f);});}
 function newGame(opt){
   const o=Object.assign({ccs:'later',scs:true,night:false,one:false,drift:1,cash:100,city:0},opt||{});
-  S={v:14,opt:o,day:1,money:o.cash,heat:0,members:[newMember(true),newMember(false)],issues:ISSUES.map((_,i)=>({op:o.night?14+rnd(10):28+rnd(15),law:o.night?-2:LAWS0[i]})),gear:{},stash:{},hostages:[],sleepers:{},ccs:{on:false,down:0,next:0},paper:{pts:{},scoops:[]},city:o.one?0:o.city,heatBy:[0,0,0,0],alert:{},siege:null,biz:{},rep:{known:5,pos:50},ammo:0,fence:0,bodies:0,poll:-99,blog:0,terror:0,jury:0,scs:{on:false,down:0,next:0},car:null,houses:['basement'],base:'basement',moved:-99,gov:{pres:-1,senate:-1,house:-1,court:-2,presName:'Thurston Worthington'},log:[],raid:null,over:null,last:null,seen:false};
+  S={v:15,contacts:[],opt:o,day:1,money:o.cash,heat:0,members:[newMember(true),newMember(false)],issues:ISSUES.map((_,i)=>({op:o.night?14+rnd(10):28+rnd(15),law:o.night?-2:LAWS0[i]})),gear:{},stash:{},hostages:[],sleepers:{},ccs:{on:false,down:0,next:0},paper:{pts:{},scoops:[]},city:o.one?0:o.city,heatBy:[0,0,0,0],alert:{},siege:null,biz:{},rep:{known:5,pos:50},ammo:0,fence:0,bodies:0,poll:-99,blog:0,terror:0,jury:0,scs:{on:false,down:0,next:0},car:null,houses:['basement'],base:'basement',moved:-99,gov:{pres:-1,senate:-1,house:-1,court:-2,presName:'Thurston Worthington'},log:[],raid:null,over:null,last:null,seen:false};
   S.members[1].act='fund';
   if(o.night)S.gov.pres=S.gov.senate=S.gov.house=S.gov.court=-2;
   seatsInit(S.gov);
@@ -529,7 +529,7 @@ function doActivity(m){
   }
   if(a==='recruit'){
     const r=roll(m,'persuasion');gainXp(m,'persuasion',1);
-    if(S.members.length<cap()&&Math.random()*100<clamp(r*2.5,5,40)*(S.city===2?2:1)*(S.biz.cafe?1.5:1)*(0.6+S.rep.pos/125)){const n=newMember(false);S.members.push(n);log(m.name+' recruits '+n.name+' at a poetry slam.','good');m.juice+=5;}
+    if(S.contacts.length<6&&Math.random()*100<clamp(r*3.5,8,55)*(S.city===2?2:1)*(S.biz.cafe?1.5:1)*(0.6+S.rep.pos/125)){const fl=['park','office','tech','bar','street'][rnd(5)],o=PEOPLE[fl][rnd(PEOPLE[fl].length)],c=addContact({fl,stance:o[1],kind:o[0]});log(m.name+' meets '+c.m.name+', '+an(c.kind)+', at a poetry slam. They agree to talk again tomorrow.','good');m.juice+=2;}
     return;
   }
   if(a==='train'){if(S.money>=15){S.money-=15;gainXp(m,m.train,3);}return;}
@@ -776,6 +776,7 @@ function checkOver(){
   else if(!S.opt.night&&S.issues.every(x=>x.law===-2)){S.over='lose';log('Every law is Arch-Conservative. The Squad is outlawed.','bad');}
 }
 function endDay(busy){
+  meetings();
   if(S.over)return; busy=busy||[];
   for(const m of S.members.slice()){
     if(m.jail>0){
@@ -944,55 +945,104 @@ function los(g,a,b){
   for(let i=1;i<n;i++){const x=Math.round(a.x+(b.x-a.x)*i/n),y=Math.round(a.y+(b.y-a.y)*i/n); if(g[y][x]>=1&&g[y][x]<=3)return false;}
   return true;
 }
-function genMap(diff,foe,wantVip){
-  const W=9,H=11;
-  for(let t=0;t<200;t++){
-    const g=[]; for(let y=0;y<H;y++){g.push([]);for(let x=0;x<W;x++)g[y].push(x===0||y===0||x===W-1||y===H-1?1:0);}
-    for(const y of [3,7]){
-      for(let x=1;x<W-1;x++)g[y][x]=1;
-      const d1=1+rnd(7); g[y][d1]=(y===3&&Math.random()<0.2+diff*0.1)?3:2;
-      const d2=1+rnd(7); if(Math.abs(d2-d1)>2)g[y][d2]=2;
+const STYLE={police:'lobby',court:'lobby',prison:'lobby',white:'lobby',fire:'lobby',bank:'bank',mansion:'mansion',army:'base',park:'park',juice:'cafe',coop:'cafe',latte:'cafe',cafe:'cafe',grill:'cafe',cigar:'club',shelter:'house',crack:'house'};
+function layout(style,diff){
+  const g=[],deco={},rz={},K=(x,y)=>y*9+x;
+  for(let y=0;y<11;y++){g.push([]);for(let x=0;x<9;x++)g[y].push(x===0||y===0||x===8||y===10?1:0);}
+  const wall=(x,y,d)=>{g[y][x]=1;if(d)deco[K(x,y)]=d;},res=fn=>{for(let y=1;y<10;y++)for(let x=1;x<8;x++)if(fn(x,y))rz[K(x,y)]=1;},lock=p=>Math.random()<p?3:2;
+  const hedge=()=>{for(let y=0;y<11;y++)for(let x=0;x<9;x++)if(x===0||y===0||x===8||y===10)deco[K(x,y)]='h';};
+  let top=c=>c.y<3;
+  if(style==='cafe'||style==='club'){
+    const back=style==='club';
+    if(back){for(let x=1;x<8;x++)wall(x,4);g[4][2+rnd(5)]=2;res((x,y)=>y<4);}
+    else for(let x=5;x<8;x++)wall(x,1,'c');
+    const slots=[];for(const y of back?[2,6,7]:[3,5,7])for(const x of [2,4,6])if(!(x===4&&y>=7)&&!(back&&y===7&&x!==4))slots.push([x,y]);
+    for(let i=0,n=3+rnd(3);i<n&&slots.length;i++){const c=slots.splice(rnd(slots.length),1)[0];wall(c[0],c[1],'t');}
+    top=c=>c.y<4;
+  } else if(style==='park'){
+    for(let y=0;y<11;y++)for(let x=0;x<9;x++)deco[K(x,y)]=g[y][x]===1?'h':'g';
+    const slots=[];for(let y=1;y<9;y++)for(let x=1;x<8;x++)if(x!==4&&(x+y)%2===0)slots.push([x,y]);
+    for(let i=0;i<6;i++){const c=slots.splice(rnd(slots.length),1)[0];wall(c[0],c[1],'tree');}
+    top=c=>c.y<=4;
+  } else if(style==='mansion'){
+    hedge();for(let y=1;y<10;y++)for(let x=1;x<8;x++)deco[K(x,y)]='g';
+    for(let y=2;y<=8;y++)for(let x=2;x<=6;x++){delete deco[K(x,y)];if(x===2||x===6||y===2||y===8||y===5)g[y][x]=1;else rz[K(x,y)]=1;}
+    g[8][4]=lock(0.2+diff*0.1);g[5][3+rnd(3)]=2;g[3+rnd(2)][rnd(2)?2:6]=lock(0.6);
+    top=c=>c.y>=3&&c.y<=4&&c.x>=3&&c.x<=5;
+  } else if(style==='base'){
+    hedge();res(()=>true);
+    for(let x=1;x<8;x++){wall(x,3);deco[K(x,4)]='g';deco[K(x,9)]='g';if(x!==4){wall(x,5);wall(x,8);}}
+    wall(4,1);wall(4,2);g[3][1+rnd(3)]=2;g[3][5+rnd(3)]=lock(0.5);
+    for(let y=5;y<=8;y++)deco[K(4,y)]='g';
+    for(const y of [6,7]){wall(3,y);wall(5,y);}
+    g[6+rnd(2)][3]=2;g[6+rnd(2)][5]=2;
+  } else if(style==='house'){
+    for(let y=1;y<=8;y++){wall(3,y);wall(5,y);}
+    [3,6].forEach(y=>{wall(1,y);wall(2,y);});[4,7].forEach(y=>{wall(6,y);wall(7,y);});
+    [[1,2],[4,5],[7,8]].forEach(r=>{g[r[rnd(2)]][3]=2;});[[1,3],[5,6],[8,8]].forEach(r=>{g[r[0]+rnd(r[1]-r[0]+1)][5]=2;});
+    top=c=>c.y<=3&&c.x!==4;
+  } else {
+    const office=style!=='lobby'&&style!=='bank',w2=office?7:6;
+    for(const y of [3,w2]){
+      for(let x=1;x<8;x++)g[y][x]=1;
+      const d1=1+rnd(7);g[y][d1]=(y===3&&Math.random()<0.2+diff*0.1)?3:2;
+      const d2=1+rnd(7);if(Math.abs(d2-d1)>2&&(office||y===3))g[y][d2]=2;
     }
-    const v1=3+rnd(3); g[1][v1]=1;g[2][v1]=1; g[1+rnd(2)][v1]=Math.random()<0.3?3:2;
-    const v2=2+rnd(5); for(let y=4;y<=6;y++)g[y][v2]=1; g[4+rnd(3)][v2]=2;
+    const v1=3+rnd(3);g[1][v1]=1;g[2][v1]=1;g[1+rnd(2)][v1]=Math.random()<0.3?3:2;
+    const v2=2+rnd(5);for(let y=4;y<w2;y++)g[y][v2]=1;g[4+rnd(w2-4)][v2]=2;
+    if(office)res((x,y)=>y<8);
+    else{
+      res((x,y)=>y<w2);
+      for(let x=1;x<8;x++){if(g[w2][x]===1){if(style==='bank'||Math.random()<0.5)deco[K(x,w2)]='c';}else if(style==='bank')g[w2][x]=3;}
+      [2,6].forEach(x=>{if(rnd(2))wall(x,8,'t');});
+    }
+  }
+  return {g,deco,rz,top};
+}
+function genMap(diff,foe,wantVip,style){
+  for(let t=0;t<300;t++){
+    const B=layout(style||'office',diff),g=B.g;
     const start={x:4,y:9}; g[9][4]=6;
-    const cells=reachable(g,start).filter(c=>g[c.y][c.x]===0);
-    const top=cells.filter(c=>c.y<3),mid=cells.filter(c=>c.y>3&&c.y<7);
-    if(top.length<8||mid.length<10)continue;
+    const cells=reachable(g,start).filter(c=>g[c.y][c.x]===0&&Math.abs(c.x-4)+Math.abs(c.y-9)>1);
+    const top=cells.filter(B.top),mid=cells.filter(c=>!B.top(c)&&c.y<9);
+    if(top.length<4||mid.length<6)continue;
     const take=a=>a.splice(rnd(a.length),1)[0];
     const o=take(top); g[o.y][o.x]=4;
     const l1=take(mid),l2=take(top); g[l1.y][l1.x]=5; g[l2.y][l2.x]=5;
     if(Math.random()<0.5&&mid.length>6){const c=take(mid);g[c.y][c.x]=8;}
-    if(FOES[foe].drop&&Math.random()<0.4&&top.length>5){const c=take(top);g[c.y][c.x]=9;}
+    if(FOES[foe].drop&&Math.random()<0.4&&top.length>3){const c=take(top);g[c.y][c.x]=9;}
     const guards=[],pool=mid.concat(top),n=1+Math.ceil(diff/2);
-    for(let i=0;i<n;i++){const c=take(pool);const d=DIRS[rnd(4)];guards.push({x:c.x,y:c.y,dx:d[0],dy:d[1],alert:0,stun:0,out:false,type:foe,hp:FOES[foe].hp});}
+    for(let i=0;i<n&&pool.length;i++){const c=take(pool);const d=DIRS[rnd(4)];guards.push({x:c.x,y:c.y,dx:d[0],dy:d[1],alert:0,stun:0,out:false,type:foe,hp:FOES[foe].hp});}
     let vip=null;
-    if(wantVip&&pool.length){const c=take(pool);g[c.y][c.x]=7;if(!path(g,start,o))continue;vip={x:c.x,y:c.y};}
-    return {g,start,guards,vip};
+    if(wantVip&&pool.length){const c=take(pool);g[c.y][c.x]=7;vip={x:c.x,y:c.y};}
+    if(!path(g,start,o))continue;
+    return {g,start,guards,vip,deco:B.deco,rz:B.rz};
   }
   throw new Error('map generation failed');
 }
+function inRes(){const R=S.raid;if(R.hostile)return true;if(R.rz)return !!R.rz[R.pos.y*9+R.pos.x];return R.open?false:(R.floor===2||R.pos.y<8);}
 function team(){return S.raid.team.map(id=>S.members.find(m=>m.id===id));}
 function best(sk){return Math.max.apply(null,team().map(m=>eff(m,sk)));}
 function avg(sk){const t=team();return t.reduce((a,m)=>a+eff(m,sk),0)/t.length;}
 function rmsg(t,k){const R=S.raid;R.msg.unshift({t,k:k||''}); if(R.msg.length>4)R.msg.length=4;}
 function startRaid(site,ids){
-  const is=SITE(site),dd=sdiff(site),m=genMap(dd,is.foe,site<ISSUES.length&&!S.sleepers[site]&&Math.random()<0.7);
+  const is=SITE(site),dd=sdiff(site),m=genMap(dd,is.foe,site<ISSUES.length&&!S.sleepers[site]&&Math.random()<0.7,STYLE[is.id]);
   S.raid={site,diff:dd,team:ids.slice(),orig:ids.slice(),g:m.g,pos:{x:m.start.x,y:m.start.y},guards:m.guards,alarm:0,done:false,loot:0,kills:0,turn:0,enc:null,msg:[],ask:false,hostage:null,vip:m.vip?{x:m.vip.x,y:m.vip.y,title:VIPS[site],name:CFIRST[rnd(CFIRST.length)]+' '+CLAST[rnd(CLAST.length)]}:null};
   if(S.raid.vip)rmsg('The '+VIPS[site]+' is working late. Walk into them to attempt a kidnapping.');
   const R=S.raid,spots=()=>{const a=[];for(let y=1;y<10;y++)for(let x=1;x<8;x++)if(R.g[y][x]===0&&!(x===R.pos.x&&y===R.pos.y)&&!R.guards.some(q=>q.x===x&&q.y===y))a.push({x,y});return a;};
   const put=(n,t,pool)=>{for(let i=0;i<n&&pool.length;i++){const c=pool.splice(rnd(pool.length),1)[0];R.g[c.y][c.x]=t;}};
-  R.sus=0;R.tags=0;R.recruits=0;R.talk=null;R.use=null;R.spec={};R.crime=0;R.sev=0;R.floor=1;R.fl={};R.fire=false;R.checked=false;
+  R.sus=0;R.tags=0;R.recruits=0;R.talk=null;R.use=null;R.deco=m.deco;R.rz=m.rz;R.graf={};R.ppl={};R.spec={};R.crime=0;R.sev=0;R.floor=1;R.fl={};R.fire=false;R.checked=false;
   if(is.open){
     R.open=true;R.hostile=!!is.hostile;R.vip=null;
     for(let y=0;y<11;y++)for(let x=0;x<9;x++){const t=R.g[y][x];
-      if(t===3)R.g[y][x]=2;
+      if(t===3&&is.id!=='bank')R.g[y][x]=2;
       else if(t===4||t===7||(t===8&&!is.terms)||(t===9&&!is.crate)||(t===5&&!is.loot))R.g[y][x]=0;}
     let gn=is.guards,sp=(is.spec||[]).slice();
     if(is.id==='fire'&&S.issues[0].law===-2){R.hostile=true;gn=2;sp=['books'];}
     const armed=team().some(m=>wpn(m).loud&&!(ARMOR[m.armor]||{}).hide);
     R.guards=R.guards.slice(0,gn);
     if(is.id==='white'){sp=[];let c=null;for(let y=1;y<3&&!c;y++)for(let x=1;x<8&&!c;x++)if(R.g[y][x]===0)c={x,y};if(c)R.g[c.y][c.x]=14;}
+    if(is.id==='bank'){sp=[];for(let x=1;x<8;x++)if(R.g[6][x]===1&&R.g[7][x]===0&&R.g[5][x]===0){R.g[6][x]=13;R.spec[54+x]='teller';delete R.deco[54+x];break;}placeSpecs(['vault'],true,(x,y)=>y<3);}
     if(sp.length)placeSpecs(sp,is.id!=='fire');
     const pool=spots();
     put(is.pros,10,pool);put(is.tags,11,pool);put(is.loot||0,5,pool);put(is.terms||0,8,pool);
@@ -1011,9 +1061,9 @@ function startRaid(site,ids){
 const SPECS={police:['lockup'],court:['lockup','jury'],prison:['control'],nuclear:['reactor'],privacy:['super'],labor:['machine'],pollution:['machine'],mansion:['safe'],army:['armory']};
 const SPECL={lockup:'Open the lockup',jury:'Slip into the jury room',control:'Open every cell block',reactor:'Shut down the reactor',super:'Hack the supercomputer',machine:'Smash the equipment',safe:'Crack the wall safe',armory:'Empty the armory',teller:'Pass the teller a note',vault:'Crack the vault',books:'Rescue the seized books',oval:'Confront the President'};
 const CHECKED=['privacy','army','prison','nuclear','white','bank'],TALL=['corporate','privacy','white'];
-function placeSpecs(kinds,upper){
+function placeSpecs(kinds,upper,pred){
   const R=S.raid,pool=[];
-  for(let y=1;y<(upper?7:10);y++)for(let x=1;x<8;x++)if(R.g[y][x]===0&&!(x===R.pos.x&&y===R.pos.y)&&!R.guards.some(q=>q.x===x&&q.y===y))pool.push({x,y});
+  for(let y=1;y<(upper?7:10);y++)for(let x=1;x<8;x++)if(R.g[y][x]===0&&(!pred||pred(x,y))&&!(x===R.pos.x&&y===R.pos.y)&&!R.guards.some(q=>q.x===x&&q.y===y))pool.push({x,y});
   const reach=()=>{const seen=new Set([R.pos.y*9+R.pos.x]),q=[[R.pos.x,R.pos.y]];while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(ny<0||ny>10||nx<0||nx>8||seen.has(ny*9+nx))continue;const t=R.g[ny][nx];if(t===1)continue;seen.add(ny*9+nx);if(![7,10,13].includes(t))q.push([nx,ny]);}}return seen.size;};
   kinds.forEach(k=>{let tries=0;while(pool.length&&tries++<30){const c=pool.splice(rnd(pool.length),1)[0],before=reach();R.g[c.y][c.x]=13;if(reach()===before){R.spec[c.y*9+c.x]=k;return;}R.g[c.y][c.x]=0;}});
 }
@@ -1072,23 +1122,66 @@ function useSpecial(){
   R.turn++; guardsTurn();
 }
 function stairs(){const R=S.raid;if(!R||R.enc!==null||R.chase)return;const t=R.g[R.pos.y][R.pos.x];if(t===14||t===15){changeFloor(t===14);R.turn++;}}
+function wallNear(){const R=S.raid,D=R.deco||{},G=R.graf||{};for(const [dx,dy] of DIRS){const x=R.pos.x+dx,y=R.pos.y+dy;if((R.g[y]||[])[x]===1&&!G[y*9+x]&&!D[y*9+x])return {x,y};}return null;}
+function canSpray(){return !!S.gear.spray||team().some(m=>m.weapon==='spraycan');}
+function tagWall(){
+  const R=S.raid;if(!R||R.enc!==null||R.chase)return;const w=wallNear();if(!w||!canSpray())return;
+  R.graf=R.graf||{};R.graf[w.y*9+w.x]=1;crime(1,1);
+  if(avg('stealth')+(S.gear.spray?2:0)+d10()>=6+R.diff+(inRes()?2:0)){
+    R.tags++;const worth=R.tags<=3;team().forEach(m=>{if(worth)m.juice+=1;gainXp(m,'art',1);});
+    if(worth)addOp(R.site<ISSUES.length?R.site:rnd(ISSUES.length),0.7);R.sus=Math.max(R.sus,4);
+    rmsg(worth?'The squad sprays a slogan across the wall. A little juice for everyone.':'Another tag. Nobody is going to read this many slogans.','good');
+  } else {R.sus=8;R.alarm=Math.max(R.alarm,1);R.guards.forEach(q=>{if(!q.out&&Math.abs(q.x-w.x)+Math.abs(q.y-w.y)<=4)q.alert=1;});rmsg('The spray can rattles like a maraca. Heads turn.','warn');}
+  R.turn++;guardsTurn();
+}
 function torch(){
   const R=S.raid; if(!R||R.fire||!(S.stash.gascan>0)||R.enc!==null||R.chase)return;
   S.stash.gascan--;R.fire=true;R.alarm=2;R.guards.forEach(q=>{if(!q.out)q.alert=1;});crime(40,3);
   rmsg('The squad empties a gas can and strikes a match. Time to leave.','bad');
 }
 function changeFloor(up){
-  const R=S.raid,cur=R.floor;R.fl[cur]={g:R.g,guards:R.guards,spec:R.spec,at:{x:R.pos.x,y:R.pos.y}};
+  const R=S.raid,cur=R.floor;R.fl[cur]={g:R.g,guards:R.guards,spec:R.spec,deco:R.deco,rz:R.rz,graf:R.graf,ppl:R.ppl,at:{x:R.pos.x,y:R.pos.y}};
   const to=up?2:1;
   if(!R.fl[to]){
     const is=SITE(R.site),m=genMap(R.diff,is.foe,false);m.g[9][4]=15;
-    R.g=m.g;R.guards=m.guards;R.spec={};R.pos={x:4,y:9};R.floor=to;
+    R.g=m.g;R.guards=m.guards;R.spec={};R.deco=m.deco;R.rz=null;R.graf={};R.ppl={};R.pos={x:4,y:9};R.floor=to;
     if(is.id==='white'){for(let y=0;y<11;y++)for(let x=0;x<9;x++)if(R.g[y][x]===4){R.g[y][x]=13;R.spec[y*9+x]='oval';}}
-  } else {const fl=R.fl[to];R.g=fl.g;R.guards=fl.guards;R.spec=fl.spec;R.pos={x:fl.at.x,y:fl.at.y};R.floor=to;}
+  } else {const fl=R.fl[to];R.g=fl.g;R.guards=fl.guards;R.spec=fl.spec;R.deco=fl.deco||{};R.rz=fl.rz;R.graf=fl.graf||{};R.ppl=fl.ppl||{};R.pos={x:fl.at.x,y:fl.at.y};R.floor=to;}
   if(R.alarm>=2)R.guards.forEach(q=>{if(!q.out)q.alert=1;});
   rmsg(up?'Up the stairs to the top floor.':'Back down the stairs.','');
 }
-function talkAct(kind){
+const FLAVUP={park:n=>{up(n,'persuasion',1);up(n,'art',2);up(n,'music',2);up(n,'heart',2);},office:n=>{up(n,'writing',2);up(n,'law',1);up(n,'int',1);},tech:n=>{up(n,'tech',3);up(n,'int',1);},rich:n=>{up(n,'persuasion',1);up(n,'law',2);up(n,'cha',1);},bar:n=>{up(n,'brawl',2);up(n,'street',1);up(n,'str',1);},street:n=>{up(n,'street',3);up(n,'brawl',1);up(n,'firearms',1);}};
+const PEOPLE={park:[['college student',1],['jogger',0],['retiree',-1],['street musician',1],['dog walker',0]],office:[['office worker',0],['intern',1],['middle manager',-1],['barista',1]],tech:[['programmer',0],['gamer',0],['grad student',1]],rich:[['lawyer',-1],['socialite',-1],['banker',-1],['waiter',1]],bar:[['trucker',-1],['bartender',0],['regular',0],['off-duty nurse',1]],street:[['squatter',1],['dealer',0],['drifter',0],['runaway',1]]};
+const an=w=>(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+function person(){const R=S.raid,k=R.talk.y*9+R.talk.x;R.ppl=R.ppl||{};if(!R.ppl[k]){const fl=SITE(R.site).flavor||'park',o=PEOPLE[fl][rnd(PEOPLE[fl].length)];R.ppl[k]={kind:o[0],stance:clamp(o[1]+(Math.random()<0.25?rnd(3)-1:0),-1,1),wis:2+rnd(7)};}return R.ppl[k];}
+function addContact(o){
+  const n=newMember(false);(FLAVUP[o.fl]||FLAVUP.park)(n);
+  const base=Math.random()*100<S.rep.known?(Math.random()*100<S.rep.pos?3:0):2;
+  const c={m:n,kind:o.kind||'stranger',stance:o.stance,wis:o.wis||2+rnd(7),love:o.love||0,eager:base-(o.stance===0?1:o.stance<0?3:0)+(o.love?1:0),meets:0,day:S.day};
+  S.contacts.push(c);return c;
+}
+function mood(c){const e=c.eager;return e>=4?'is ready to join the Squad':e===3?'wants to hear more':e===2?'is curious':e===1?'is here mostly out of politeness':'looks like they regret agreeing to this';}
+function meetWho(c){const sk=c.love?'seduction':'persuasion';if(c.love){const l=S.members.find(m=>m.id===c.love&&free(m));if(l)return l;}return S.members.filter(free).sort((a,b)=>eff(b,sk)-eff(a,sk))[0];}
+function meet(i,how){
+  const c=S.contacts[i];if(!c)return;const drop=()=>{const k=S.contacts.indexOf(c);if(k>=0)S.contacts.splice(k,1);};
+  if(how==='drop'){drop();return;}
+  if(how==='join'){
+    if(c.eager<4||S.members.length>=cap())return;drop();S.members.push(c.m);
+    if(c.love){const l=S.members.find(m=>m.id===c.love);if(l&&!l.partner){l.partner=c.m.id;c.m.partner=l.id;}}
+    log(c.m.name+', '+an(c.kind)+', joins the Liberal Crime Squad after '+c.meets+' meeting'+(c.meets===1?'':'s')+'.','good');return;
+  }
+  if(c.day>=S.day)return;const who=meetWho(c);if(!who)return;
+  if(how==='props'){if(S.money<50)return;S.money-=50;}
+  c.day=S.day;c.meets++;
+  const sk=c.love?'seduction':'persuasion',d=7+Math.floor(c.wis/2)+(c.stance<0?2:0)-(how==='props'?3:0),r=()=>eff(who,sk)+d10(),topic=ISSUES[rnd(ISSUES.length)].name;
+  gainXp(who,sk,1);
+  if(r()>=d){c.eager++;log(who.name+(c.love?' takes '+c.m.name+' to dinner and talks about ':' walks '+c.m.name+' through ')+topic+'. '+c.m.name+' '+mood(c)+'.','good');}
+  else if(r()>=d){c.eager--;log(c.m.name+' is not sold on what '+who.name+' has to say about '+topic+', but agrees to meet again.','');}
+  else{drop();log(c.m.name+' decides '+who.name+' is a crank and stops answering the phone.','warn');return;}
+  if(c.eager<4&&c.meets>5&&rnd(c.meets-5)){drop();log(c.m.name+' gets tired of meetings and drifts away.','warn');}
+}
+function meetings(){S.contacts.slice().forEach(c=>{const i=S.contacts.indexOf(c);if(i<0)return;if(c.eager>=4){if(S.members.length<cap())meet(i,'join');}else if(c.day<S.day)meet(i,'chat');});}
+function talkAct(kind,k){
   const R=S.raid; if(!R||!R.talk)return; const is=SITE(R.site),p=R.talk,t=team(),fl=is.flavor||'park';
   const joiner=()=>{
     const n=newMember(false);
@@ -1103,16 +1196,43 @@ function talkAct(kind){
     else rmsg('They know a guy, and the guy wants $'+price+' for a '+w.name.toLowerCase()+'. The squad does not have it.','warn');
     R.turn++;guardsTurn();return;
   }
-  if((kind==='recruit'||kind==='flirt')&&S.members.length>=cap()){rmsg('The safehouse is full. There is no room for anyone new.','warn');R.talk=null;return;}
-  R.g[p.y][p.x]=0;R.talk=null;
-  if(kind==='recruit'){
+  const P=person();
+  if((kind==='recruit'||kind==='pitch'||kind==='flirt')&&S.contacts.length>=6){rmsg('The squad is already juggling six people to meet. Finish with some of them first.','warn');R.talk=null;return;}
+  if(kind==='recruit'&&!p.stage){
     t.forEach(m=>gainXp(m,'persuasion',1));
-    if(best('persuasion')+d10()>=10+is.diff){const n=joiner();t.forEach(m=>m.juice+=3);rmsg('Twenty minutes on the issues and '+n.name+' is in. They will be at the safehouse tonight.','good');}
-    else rmsg('They nod politely for a while and then remember somewhere else to be.','');
-  } else if(kind==='flirt'){
-    const m=t.slice().sort((a,b)=>eff(b,'seduction')-eff(a,'seduction'))[0];gainXp(m,'seduction',1);
-    if(eff(m,'seduction')+d10()>=11+is.diff){const n=joiner();if(!m.partner){m.partner=n.id;n.partner=m.id;}rmsg(m.name+' turns on the charm. '+n.name+' joins the Squad, mostly for '+m.name.split(' ')[0]+'.','good');}
-    else{rmsg(m.name+' tries a line about dismantling the system together. It does not land.','warn');if(Math.random()<0.25)R.sus=Math.max(R.sus,6);}
+    if(P.cold){rmsg('The '+P.kind+' has heard enough from the squad for one day.','');R.talk=null;return;}
+    if(P.stance>0||best('persuasion')+d10()>=9+(P.stance<0?2:0)){
+      const o=[];while(o.length<3){const i=rnd(ISSUES.length);if(!o.includes(i))o.push(i);}
+      p.stage=1;p.opts=o;rmsg('"Want to hear something disturbing?" The '+P.kind+' stops. "...What?" Pick what to bring up.','good');
+    } else {P.cold=1;R.talk=null;rmsg('"Want to hear something disturbing?" "No," says the '+P.kind+', and that is the end of that.','');}
+    R.turn++;guardsTurn();return;
+  }
+  if(kind==='recruit'){kind='pitch';k=p.opts[rnd(p.opts.length)];}
+  if(kind==='pitch'){
+    const i=+k,x=S.issues[i],nm=ISSUES[i].name,smart=Math.max.apply(null,t.map(m=>m.at.int))+d10()>=7;
+    const d=6+Math.floor(is.diff/2)+(P.stance<0?4:P.stance===0?1:0)+(smart?0:3)+(x.law>=1?3:0)+(x.op<35?1:0);
+    R.g[p.y][p.x]=0;R.talk=null;
+    if(best('persuasion')+d10()>=d){
+      const c=addContact({fl,stance:P.stance,wis:P.wis,kind:P.kind});t.forEach(m=>m.juice+=2);
+      rmsg((smart?'':'The pitch comes out garbled, but it lands anyway. ')+'A real conversation about '+nm+'. '+c.m.name+', the '+P.kind+', agrees to meet tomorrow. Winning them over will take a few meetings.','good');
+    } else if(P.stance<0&&P.wis+d10()>=12){
+      t.forEach(m=>m.juice-=2);addOp(i,-0.5);if(!R.open||R.hostile||inRes())R.sus=Math.max(R.sus,8);
+      rmsg('The '+P.kind+' knows '+nm+' cold and takes the squad apart point by point. That stung.','bad');
+    } else rmsg(x.law>=1?'"'+nm+'? That is already the law. What more do you people want?" The '+P.kind+' walks off.':smart?'The '+P.kind+' hears out the case on '+nm+', shrugs, and remembers somewhere else to be.':'The squad loses the thread halfway through the pitch on '+nm+'. The '+P.kind+' backs away slowly.','');
+    R.turn++;guardsTurn();return;
+  }
+  if(kind==='flirt'){
+    const m=t.slice().sort((a,b)=>eff(b,'seduction')-eff(a,'seduction'))[0],first=m.name.split(' ')[0];gainXp(m,'seduction',1);
+    R.g[p.y][p.x]=0;R.talk=null;
+    if(eff(m,'seduction')+d10()>=12+Math.floor(is.diff/2)+(fl==='rich'?3:0)+(P.stance<0?1:0)){
+      const c=addContact({fl,stance:P.stance,wis:P.wis,kind:P.kind,love:m.id});
+      rmsg(first+' turns on the charm. '+c.m.name+', the '+P.kind+', writes a number on '+first+'’s hand. A date tomorrow.','good');
+    } else if(Math.random()<0.3){R.sus=Math.max(R.sus,6);m.juice-=1;rmsg(first+' tries a line about dismantling the system together. The '+P.kind+' repeats it, loudly, to everyone nearby.','warn');}
+    else rmsg(first+' tries a line about dismantling the system together. It does not land.','warn');
+    R.turn++;guardsTurn();return;
+  }
+  R.g[p.y][p.x]=0;R.talk=null;
+  if(false){
   } else if(kind==='fact'){
     t.forEach(m=>gainXp(m,'persuasion',1));
     if(best('persuasion')+d10()>=8){const i=rnd(ISSUES.length);addOp(i,1);t.forEach(m=>m.juice+=1);rmsg('The squad shares an alarming fact about '+ISSUES[i].name+'. They leave looking troubled and will tell their friends.','good');}
@@ -1143,7 +1263,7 @@ function guardsTurn(){
       const nx=q.x+q.dx,ny=q.y+q.dy,t=R.g[ny][nx];
       if(t===0||t===4||t===5){q.x=nx;q.y=ny;} else {q.dx=-q.dx;q.dy=-q.dy;}
       const d=Math.abs(q.x-R.pos.x)+Math.abs(q.y-R.pos.y);
-      if(d<=3&&los(R.g,q,R.pos)&&(R.alarm>0||R.sus>0||R.hostage||(R.open?R.hostile:R.pos.y<8))){
+      if(d<=3&&los(R.g,q,R.pos)&&(R.alarm>0||R.sus>0||R.hostage||inRes())){
         const r=avg('stealth')+team().reduce((a,m)=>a+sneakOf(m),0)/team().length+(S.gear.disguise?2:0)+(S.sleepers[R.site]?2:0)-(R.hostage?2:0)+d10();
         if(r<8+diff+(3-d)){q.alert=1;R.alarm=Math.max(R.alarm,1);rmsg('A guard spots the squad!','warn');}
       }
@@ -1160,7 +1280,7 @@ function raidStep(dx,dy){
   R.talk=null;
   if(t===7){R.ask=true;return false;}
   R.use=null;
-  if(t===10){R.talk={x:nx,y:ny};return false;}
+  if(t===10){R.talk={x:nx,y:ny};const P=person();rmsg(an(P.kind).replace(/^a/,'A')+'. '+['Looks Conservative.','Hard to read.','Looks friendly to the cause.'][P.stance+1],'');return false;}
   if(t===13){R.use={x:nx,y:ny,kind:R.spec[ny*9+nx]};return false;}
   const diff=R.diff;
   const gi=R.guards.findIndex(q=>!q.out&&q.stun<=0&&q.x===nx&&q.y===ny);
@@ -1224,13 +1344,21 @@ function foeHit(q){
 function encounter(act){
   const R=S.raid; if(!R||R.enc===null)return;
   const q=R.guards[R.enc],diff=R.diff,t=team();
+  const F=FOES[q.type],gun=t.some(m=>wpn(m).loud);
   if(act==='threat'){
-    if(best('brawl')+S.rep.known/15+d10()>=9+diff+(FOES[q.type].lethal?2:0)){q.out=true;t.forEach(m=>m.juice+=2);rmsg('The squad makes it very clear who they are. The '+FOES[q.type].name+' decides this job does not pay enough and leaves.','good');}
-    else{rmsg('The '+FOES[q.type].name+' is not impressed.','warn');foeHit(q);}
+    if(F.animal){rmsg('The '+F.name+' is not a good listener.','warn');foeHit(q);}
+    else if(F.pro&&rnd(3)){rmsg('The '+F.name+' has trained for exactly this and does not flinch.','warn');foeHit(q);}
+    else{
+      const atk=Math.min(5,t.reduce((a,m)=>a+Math.max(0,m.juice),0)/t.length/20)+S.rep.known/10+(gun?2:0),def=F.wis+rnd(6)+Math.floor(diff/2);
+      if(atk>def){q.out=true;t.forEach(m=>m.juice+=2);rmsg('The squad makes it very clear who they are. The '+F.name+' decides this job does not pay enough and leaves.','good');}
+      else{rmsg(S.rep.known<25?'"The Liberal what?" The '+F.name+' has never heard of you.':'The '+F.name+' is not impressed.','warn');foeHit(q);}
+    }
     if(S.raid)checkEnc();return;
   }
   if(act==='shield'){
-    if(!R.hostage)return;crime(5,3);q.stun=4;fame(1,-2);rmsg('The squad puts the hostage out front. The '+FOES[q.type].name+' backs away with both hands up.','warn');
+    if(!R.hostage)return;crime(5,3);fame(1,-2);
+    if(F.animal||(F.pro&&Math.random()<0.6)){rmsg(F.animal?'The '+F.name+' does not understand hostages.':'The '+F.name+' keeps the weapon up and looks for a shot.','bad');foeHit(q);if(S.raid)checkEnc();return;}
+    q.stun=4;rmsg('The squad puts the hostage out front. The '+F.name+' backs away with both hands up.','warn');
     checkEnc();return;
   }
   if(act==='surrender'){
@@ -1240,7 +1368,8 @@ function encounter(act){
   }
   if(act==='talk'){
     if(R.alarm>=2){rmsg('Nobody is listening anymore.','warn');return;}
-    if(best('persuasion')+Math.max.apply(null,t.map(m=>(ARMOR[m.armor]||{}).talk||0))+d10()>=9+diff){q.alert=0;q.stun=4;rmsg('"We are the new night janitors." The guard shrugs and wanders off.','good');t.forEach(m=>gainXp(m,'persuasion',1));}
+    if(F.animal){R.alarm=Math.max(R.alarm,1);rmsg('The '+F.name+' does not care who the squad says it is.','bad');foeHit(q);if(S.raid)checkEnc();return;}
+    if(best('persuasion')+Math.max.apply(null,t.map(m=>(ARMOR[m.armor]||{}).talk||0))+(S.gear.disguise?2:0)+d10()>=9+diff+(F.pro?2:0)+(F.wis>=7?2:0)+(t.some(m=>wpn(m).loud&&!(ARMOR[m.armor]||{}).hide)?3:0)){q.alert=0;q.stun=4;rmsg('"We are the new night janitors." The '+F.name+' shrugs and wanders off.','good');t.forEach(m=>gainXp(m,'persuasion',1));}
     else{R.alarm=2;rmsg('The guard is not buying it and hits the alarm.','bad');}
   } else if(act==='fight'){
     const f=FOES[q.type],txt=[]; let loud=false,lethal=false;
@@ -1507,6 +1636,10 @@ const opTxt=v=>fresh()?Math.round(v)+'%':'About '+Math.round(v/10)*10+'%';
 function repCard(){
   return '<article class="card"><h3>How the public sees the Squad</h3><p>'+(fresh()?'Known to '+Math.round(S.rep.known)+'% of the country, and '+Math.round(S.rep.pos)+'% of those approve.':'Known to roughly '+Math.round(S.rep.known/10)*10+'%, with approval somewhere around '+Math.round(S.rep.pos/10)*10+'%.')+' Approval speeds up recruiting and canvassing. Bodies drag it down.</p><p>'+(fresh()?'Polls are current, so the numbers below are exact.':'No recent polls, so the numbers below are rounded. Put someone on Search opinion polls for exact figures.')+'</p></article>';
 }
+function meetCards(){
+  if(!S.contacts||!S.contacts.length)return '';
+  return '<article class="card"><h3>People to meet</h3><p>Recruits are won over across several meetings, one a day. Anyone you do not handle yourself gets a casual chat when the day ends, and joins once ready if there is room. A book helps the argument. Two bad meetings in a row and they are gone.</p></article>'+S.contacts.map((c,i)=>{const done=c.day>=S.day;return '<article class="card gear"><div><h3>'+c.m.name+'</h3><p>'+c.kind.charAt(0).toUpperCase()+c.kind.slice(1)+(c.love?', dating':'')+'. '+c.m.name.split(' ')[0]+' '+mood(c)+'. '+c.meets+' meeting'+(c.meets===1?'':'s')+' so far.'+(done&&c.eager<4?' Next meeting tomorrow.':'')+'</p></div><div class="bcol">'+(c.eager>=4?'<button class="btn go" data-act="meet" data-v="'+i+'" data-k="join" '+(S.members.length>=cap()?'disabled':'')+'>Welcome aboard</button>':'<button class="btn" data-act="meet" data-v="'+i+'" data-k="chat" '+(done?'disabled':'')+'>Chat</button><button class="btn" data-act="meet" data-v="'+i+'" data-k="props" '+(done||S.money<50?'disabled':'')+'>Bring a book $50</button>')+'<button class="btn" data-act="meet" data-v="'+i+'" data-k="drop">Break it off</button></div></article>';}).join('');
+}
 function townSheet(){
   const base=ISSUES.length+CCS_SITES.length,list=VENUES.map((v,i)=>[v,i]).filter(z=>S.opt.one||z[0].cities.includes(S.city));
   openSheet('<h2>Around town</h2><p>Open places in '+CITIES[S.city].name+' with no set job. Good for finding recruits and tagging walls. A trip takes the whole day.</p>'+list.map(z=>'<button class="btn" data-act="venue" data-v="'+(base+z[1])+'">'+z[0].site+'<small>'+z[0].blurb+'</small></button>').join('')+'<button class="btn go" data-act="close">Not today</button>');
@@ -1518,7 +1651,7 @@ function basement(){
 }
 const SCREENS={
   city:()=>'<div class="row">'+cmap().names.map((d,i)=>'<button class="btn seg '+(dist===i?'on':'')+'" data-act="dist" data-v="'+i+'">'+d+'</button>').join('')+'</div><canvas id="city" role="img" aria-label="City map"></canvas><p class="hint">Tap a building to plan a raid. Tap the safehouse to give orders.</p>'+(S.siege?'':'<button class="btn" data-act="town">Around town: parks, bars and other open places</button>')+scsCard()+paperCard()+(S.ccs.on&&S.ccs.down<3?'<article class="card"><h3>Conservative Crime Squad</h3><p>A rival gang is hitting back. Hideout '+(S.ccs.down+1)+' of 3: the '+CCS_SITES[S.ccs.down].site+' in '+CITIES[ccsCity()].name+'. Wreck all three to finish them.</p><button class="btn go" data-act="ccs" '+(S.city===ccsCity()?'':'disabled')+'>'+(S.city===ccsCity()?'Plan an attack':'Travel to '+CITIES[ccsCity()].name+' to attack')+'</button></article>':'')+''+(S.siege?siegeCard():'<div class="row"><button class="btn go" data-act="endday">End day</button><button class="btn" data-act="week">Skip a week</button>'+(S.opt.one?'':'<button class="btn" data-act="travelsheet">Travel</button>')+'</div>')+'<ul class="feed">'+S.log.slice(0,5).map(li).join('')+'</ul>',
-  squad:()=>'<p class="hint">Orders repeat every day until you change them. '+S.members.length+' of '+cap()+' members at the '+HOUSES[S.base].name.toLowerCase()+'.</p>'+basement()+S.members.map(m=>
+  squad:()=>'<p class="hint">Orders repeat every day until you change them. '+S.members.length+' of '+cap()+' members at the '+HOUSES[S.base].name.toLowerCase()+'.</p>'+basement()+meetCards()+S.members.map(m=>
     '<article class="card mem"><div class="top"><canvas id="f-'+m.id+'" class="face" width="48" height="48"></canvas><div><h3>'+m.name+(m.founder?'<small>Founder</small>':'')+'</h3><div class="meta">'+(m.jail>0?jailPill(m):'<span class="pill">Health '+m.hp+'/10</span>')+'<span class="pill">Juice '+m.juice+'</span>'+(m.wound?'<span class="pill bad">'+m.wound.t+(m.wound.bleed?', bleeding':'')+'</span>':'')+(m.partner&&S.members.some(x=>x.id===m.partner)?'<span class="pill">With '+S.members.find(x=>x.id===m.partner).name.split(' ')[0]+'</span>':'')+'</div></div></div>'+
     '<p class="at">AGE '+(m.age||30)+' · '+ATTR.map(k=>k.toUpperCase()+' '+(m.at?m.at[k]:5)).join(' · ')+'</p><div class="sk">'+SKILLS.map(k=>'<span>'+({persuasion:'Persuade',stealth:'Stealth',security:'Security',brawl:'Brawl',firearms:'Firearms',tech:'Tech',driving:'Driving',writing:'Writing',seduction:'Seduce',law:'Law',firstaid:'First aid',teaching:'Teach',art:'Art',music:'Music',street:'Street'})[k]+'<i><b style="width:'+m.sk[k]*10+'%"></b></i>'+m.sk[k]+'</span>').join('')+'</div>'+
     (m.jail>0?jailBtn(m):'<button class="btn order" data-act="orders" data-v="'+m.id+'">'+actLabel(m)+'<span>Change</span></button>'+'<button class="btn order" data-act="equipsheet" data-v="'+m.id+'">'+gearLabel(m)+'<span>Equip</span></button>'+(m.wound?'<button class="btn" data-act="clinic" data-v="'+m.id+'" '+(S.money<80?'disabled':'')+'>Clinic visit for $80</button>':''))+(m.date?'<p>Dating '+m.date.name+', '+m.date.job+' at the '+ISSUES[m.date.site].site+'. Charmed '+Math.min(99,Math.round(m.date.prog/(16+ISSUES[m.date.site].diff*3)*100))+'%.</p>':'')+'</article>').join(''),
@@ -1547,7 +1680,7 @@ function render(){
 function openSheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false;}
 function closeSheet(){$('#sheet').hidden=true;}
 function helpSheet(){
-  openSheet('<h2>Change the country from a basement</h2><p>You run a tiny squad of true believers. Twenty-four laws lean Conservative. Push public opinion on each issue and Congress follows at the monthly vote.</p><p><b>Squad:</b> give each member a daily order. Orders repeat on their own.</p><p><b>City:</b> tap a building to raid it. On a raid, tap any tile to walk there. Stay out of the red zones guards can see, finish the job, then return to the exit.</p><p><b>Fights:</b> cornered squads can talk, fight or run. Buy weapons on the Gear tab and hand them out on the Squad tab. Guns win fights and set off every alarm. Armed guards shoot back, and members can die for good.</p><p><b>Hostages:</b> some sites have a bigwig working late. Walk into them to attempt a kidnapping, then assign a member to Enlighten hostage and pick a method on the hostage card. Roughing them up is faster, can kill them, and beaten converts often run to the police. A converted captive becomes a sleeper agent who shifts opinion every day.</p><p><b>Arrests:</b> arrested members stand trial after 2 days. A lawyer helps. So does raiding the Police Station or the State Prison.</p><p><b>Cities:</b> the Travel button on the City tab takes the squad to New York, Los Angeles or Washington. Each has a perk, heat is tracked per city, and raided sites stay on alert for a while, so moving on keeps the pressure off.</p><p><b>Chases:</b> leave a site with the ALARM ringing and you are chased. Get four lengths ahead to escape. A car and a good driver help a lot. Vehicles and bigger safehouses are on the Gear tab.</p><p><b>Newspaper:</b> buy the printing press on the Gear tab to publish the Liberal Guardian every 7 days. Writers sway their chosen issue with no heat, and every successful raid becomes a front-page scoop.</p><p><b>Sleepers:</b> besides kidnapping, a member on Date a Conservative can charm an insider into becoming one. Sleepers send small donations and the occasional recruit.</p><p><b>Inside raid sites:</b> gold-marked rooms hold something special to do, such as opening a lockup, cracking a safe or shutting down a reactor. Walk into one to see the option. High-security sites have a checkpoint that reacts to how the squad is dressed and armed, and some have a second floor. When cornered you can also threaten, use a hostage as a shield, or give up.</p><p><b>Crimes:</b> what the squad does on a trip decides how serious the charges are if anyone is caught, and adds heat even on a clean getaway.</p><p><b>Sleepers</b> take orders from the Issues tab: advocate, spy, embezzle, steal, dig for scandal, recruit, or come in and join.</p><p><b>Around town:</b> the City tab also lists open places such as the park, cafes, bars and the shelter. There is no job to do there. Walk up to people to talk politics, flirt or share an alarming fact, and tag walls if you brought spray paint. Guards in public places leave you alone unless you give them a reason, and the front area of most raid sites is public too.</p><p><b>Wounds:</b> a hard hit can leave a wound, and gunshots bleed. Bleeding costs health every day until it stops. Put someone on First aid, pay for a clinic visit, or rest. Wounded members roll worse at everything.</p><p><b>Votes:</b> besides Congress, two ballot propositions go straight to the voters at each House election. A Liberal House and Senate together can lock Elite Liberal laws in with amendments. A fully Arch-Conservative one rewrites them.</p><p><b>News:</b> every raid gets a headline, and how hard it lands depends on the Media Bias law. Taking the Cable News or AM Radio station puts the squad on air.</p><p><b>People:</b> every member has five attributes that shift their skill rolls. Strength helps Brawl, Agility helps Stealth, Firearms and Driving, Intelligence helps Security, Tech, Writing and Law, Charisma helps Persuasion and Seduction, and low Heart means they may defect. Arrested members lose their weapon and armor to the police.</p><p><b>Cities:</b> each city has its own districts and sites, so some issues can only be raided in certain cities. Each issue card lists where its site is.</p><p><b>Sieges:</b> when heat gets too high the police surround the safehouse. You can hold out and hope they leave, shoot your way out, sneak out or surrender.</p><p><b>Rivals:</b> late in the game a second rival, the Stalinist Comrade Squad, appears on your left. Their one headquarters is in New York. Once you make progress, the Conservative Crime Squad forms. They rally against your issues, attack the safehouse, expose sleepers and free hostages until you wreck their three hideouts.</p><p><b>Government:</b> the Issues tab shows who holds the House, Senate, Presidency and Supreme Court. They follow the national mood at election time and decide whether law changes get through.</p><p><b>Heat:</b> loud actions and bodies attract police. Past the halfway mark, expect a visit.</p><button class="btn go" data-act="close">Start organizing</button>');
+  openSheet('<h2>Change the country from a basement</h2><p>You run a tiny squad of true believers. Twenty-four laws lean Conservative. Push public opinion on each issue and Congress follows at the monthly vote.</p><p><b>Squad:</b> give each member a daily order. Orders repeat on their own.</p><p><b>City:</b> tap a building to raid it. On a raid, tap any tile to walk there. Stay out of the red zones guards can see, finish the job, then return to the exit.</p><p><b>Fights:</b> cornered squads can talk, fight or run. Buy weapons on the Gear tab and hand them out on the Squad tab. Guns win fights and set off every alarm. Armed guards shoot back, and members can die for good.</p><p><b>Hostages:</b> some sites have a bigwig working late. Walk into them to attempt a kidnapping, then assign a member to Enlighten hostage and pick a method on the hostage card. Roughing them up is faster, can kill them, and beaten converts often run to the police. A converted captive becomes a sleeper agent who shifts opinion every day.</p><p><b>Arrests:</b> arrested members stand trial after 2 days. A lawyer helps. So does raiding the Police Station or the State Prison.</p><p><b>Cities:</b> the Travel button on the City tab takes the squad to New York, Los Angeles or Washington. Each has a perk, heat is tracked per city, and raided sites stay on alert for a while, so moving on keeps the pressure off.</p><p><b>Chases:</b> leave a site with the ALARM ringing and you are chased. Get four lengths ahead to escape. A car and a good driver help a lot. Vehicles and bigger safehouses are on the Gear tab.</p><p><b>Newspaper:</b> buy the printing press on the Gear tab to publish the Liberal Guardian every 7 days. Writers sway their chosen issue with no heat, and every successful raid becomes a front-page scoop.</p><p><b>Sleepers:</b> besides kidnapping, a member on Date a Conservative can charm an insider into becoming one. Sleepers send small donations and the occasional recruit.</p><p><b>Recruiting takes steps:</b> get someone talking, pick an issue to argue, and if it lands they agree to meet. Meetings happen one a day on the Squad tab until they are ready to join or give up on you. Conservatives and sharp people are harder. <b>Shaded floor</b> is staff-only: guards only care about strangers there. Lobbies, cafes and parks are public. With spray paint you can tag any wall you stand next to. Trained guards, police and soldiers rarely fall for bluffs or threats, and threats only work once the Squad is feared.</p><p><b>Inside raid sites:</b> gold-marked rooms hold something special to do, such as opening a lockup, cracking a safe or shutting down a reactor. Walk into one to see the option. High-security sites have a checkpoint that reacts to how the squad is dressed and armed, and some have a second floor. When cornered you can also threaten, use a hostage as a shield, or give up.</p><p><b>Crimes:</b> what the squad does on a trip decides how serious the charges are if anyone is caught, and adds heat even on a clean getaway.</p><p><b>Sleepers</b> take orders from the Issues tab: advocate, spy, embezzle, steal, dig for scandal, recruit, or come in and join.</p><p><b>Around town:</b> the City tab also lists open places such as the park, cafes, bars and the shelter. There is no job to do there. Walk up to people to talk politics, flirt or share an alarming fact, and tag walls if you brought spray paint. Guards in public places leave you alone unless you give them a reason, and the front area of most raid sites is public too.</p><p><b>Wounds:</b> a hard hit can leave a wound, and gunshots bleed. Bleeding costs health every day until it stops. Put someone on First aid, pay for a clinic visit, or rest. Wounded members roll worse at everything.</p><p><b>Votes:</b> besides Congress, two ballot propositions go straight to the voters at each House election. A Liberal House and Senate together can lock Elite Liberal laws in with amendments. A fully Arch-Conservative one rewrites them.</p><p><b>News:</b> every raid gets a headline, and how hard it lands depends on the Media Bias law. Taking the Cable News or AM Radio station puts the squad on air.</p><p><b>People:</b> every member has five attributes that shift their skill rolls. Strength helps Brawl, Agility helps Stealth, Firearms and Driving, Intelligence helps Security, Tech, Writing and Law, Charisma helps Persuasion and Seduction, and low Heart means they may defect. Arrested members lose their weapon and armor to the police.</p><p><b>Cities:</b> each city has its own districts and sites, so some issues can only be raided in certain cities. Each issue card lists where its site is.</p><p><b>Sieges:</b> when heat gets too high the police surround the safehouse. You can hold out and hope they leave, shoot your way out, sneak out or surrender.</p><p><b>Rivals:</b> late in the game a second rival, the Stalinist Comrade Squad, appears on your left. Their one headquarters is in New York. Once you make progress, the Conservative Crime Squad forms. They rally against your issues, attack the safehouse, expose sleepers and free hostages until you wreck their three hideouts.</p><p><b>Government:</b> the Issues tab shows who holds the House, Senate, Presidency and Supreme Court. They follow the national mood at election time and decide whether law changes get through.</p><p><b>Heat:</b> loud actions and bodies attract police. Past the halfway mark, expect a visit.</p><button class="btn go" data-act="close">Start organizing</button>');
 }
 function siteSheet(i){
   const is=SITE(i),x=S.issues[i],fr=S.members.filter(free);
@@ -1594,9 +1727,9 @@ function renderRaid(){
   const a=$('#r-a');a.textContent=['Unnoticed','Suspicious','ALARM'][R.alarm];a.className='pill '+['good','warn','bad'][R.alarm];
   $('#r-team').innerHTML=team().map(m=>'<span class="pill">'+m.name.split(' ')[0]+' '+m.hp+'/10</span>').join('')+(R.hostage?'<span class="pill bad">Hostage: '+R.hostage.title+'</span>':'')+(team().some(m=>wpn(m).loud)?'<span class="pill">Ammo '+S.ammo+'</span>':'')+(R.floor===2?'<span class="pill">Top floor</span>':'')+'<span class="pill '+(R.done?'good':'warn')+'">'+(R.done?'Job done. Get out.':is.open?'No set job. Leave when you like.':is.obj)+'</span>';
   const onExit=R.g[R.pos.y][R.pos.x]===6;
-  $('#r-btn').innerHTML=R.chase?'<button class="btn go" data-act="chase" data-v="floor">'+(S.car?'Floor it':'Run')+'</button><button class="btn" data-act="chase" data-v="risk">Risky shortcut</button><button class="btn" data-act="chase" data-v="shoot" '+(team().some(m=>wpn(m).loud)?'':'disabled')+'>Shoot back</button>':R.use?'<button class="btn go" data-act="usespec">'+SPECL[R.use.kind]+'</button><button class="btn" data-act="nospec">Leave it alone</button>':R.talk?'<button class="btn go" data-act="talk" data-v="recruit">Talk politics</button><button class="btn" data-act="talk" data-v="flirt">Flirt</button><button class="btn" data-act="talk" data-v="fact">Alarming fact</button>'+(['crack','grill','shelter'].includes(is.id)?'<button class="btn" data-act="talk" data-v="gun">Ask about a gun</button>':'')+'<button class="btn" data-act="talk" data-v="leave">Walk away</button>':R.ask?'<button class="btn go" data-act="grab">Grab the '+R.vip.title+'</button><button class="btn" data-act="nograb">Leave them</button>':R.enc!==null?
+  $('#r-btn').innerHTML=R.chase?'<button class="btn go" data-act="chase" data-v="floor">'+(S.car?'Floor it':'Run')+'</button><button class="btn" data-act="chase" data-v="risk">Risky shortcut</button><button class="btn" data-act="chase" data-v="shoot" '+(team().some(m=>wpn(m).loud)?'':'disabled')+'>Shoot back</button>':R.use?'<button class="btn go" data-act="usespec">'+SPECL[R.use.kind]+'</button><button class="btn" data-act="nospec">Leave it alone</button>':R.talk&&R.talk.stage?R.talk.opts.map(i=>'<button class="btn go" data-act="talk" data-v="pitch" data-k="'+i+'">'+ISSUES[i].name+'<small>Law is '+ALIGN[S.issues[i].law+2]+'</small></button>').join('')+'<button class="btn" data-act="talk" data-v="leave">Walk away</button>':R.talk?'<button class="btn go" data-act="talk" data-v="recruit">Talk politics</button><button class="btn" data-act="talk" data-v="flirt">Flirt</button><button class="btn" data-act="talk" data-v="fact">Alarming fact</button>'+(['crack','grill','shelter'].includes(is.id)?'<button class="btn" data-act="talk" data-v="gun">Ask about a gun</button>':'')+'<button class="btn" data-act="talk" data-v="leave">Walk away</button>':R.ask?'<button class="btn go" data-act="grab">Grab the '+R.vip.title+'</button><button class="btn" data-act="nograb">Leave them</button>':R.enc!==null?
     '<button class="btn" data-act="enc" data-v="talk" '+(R.alarm>=2?'disabled':'')+'>Bluff</button><button class="btn" data-act="enc" data-v="threat">Threaten</button><button class="btn" data-act="enc" data-v="fight">Fight</button><button class="btn" data-act="enc" data-v="flee">Run</button>'+(R.hostage?'<button class="btn" data-act="enc" data-v="shield">Hostage shield</button>':'')+'<button class="btn" data-act="enc" data-v="surrender">Give up</button>':
-    (R.g[R.pos.y][R.pos.x]===14||R.g[R.pos.y][R.pos.x]===15?'<button class="btn go" data-act="stairs">Take the stairs '+(R.g[R.pos.y][R.pos.x]===14?'up':'down')+'</button>':'')+(S.stash.gascan>0&&!R.fire?'<button class="btn" data-act="torch">Torch the place</button>':'')+'<button class="btn" data-act="wait">Wait a turn</button><button class="btn go" data-act="leave" '+(onExit?'':'disabled')+'>'+(onExit?'Leave the site':'Leave from the exit')+'</button>';
+    (R.g[R.pos.y][R.pos.x]===14||R.g[R.pos.y][R.pos.x]===15?'<button class="btn go" data-act="stairs">Take the stairs '+(R.g[R.pos.y][R.pos.x]===14?'up':'down')+'</button>':'')+(canSpray()&&wallNear()?'<button class="btn" data-act="tagwall">Tag this wall</button>':'')+(S.stash.gascan>0&&!R.fire?'<button class="btn" data-act="torch">Torch the place</button>':'')+'<button class="btn" data-act="wait">Wait a turn</button><button class="btn go" data-act="leave" '+(onExit?'':'disabled')+'>'+(onExit?'Leave the site':'Leave from the exit')+'</button>';
   $('#r-msg').innerHTML=(R.enc!==null?'<li class="bad">A '+FOES[R.guards[R.enc].type].name+' ('+Math.max(0,R.guards[R.enc].hp)+' health) has you cornered. Talk, fight or run?</li>':'')+R.msg.slice(0,3).map(li).join('');
   if(R.chase)drawChase();else drawRaid();
 }
@@ -1716,9 +1849,18 @@ function drawRaid(){
   R.guards.forEach(q=>{if(q.out||q.alert||q.stun>0)return;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const tx=q.x+dx,ty=q.y+dy;if(Math.abs(dx)+Math.abs(dy)>3||!R.g[ty]||R.g[ty][tx]===undefined||R.g[ty][tx]===1)continue;if(los(R.g,q,{x:tx,y:ty}))seen.add(ty*9+tx);}});
   for(let y=0;y<11;y++)for(let i=0;i<9;i++){
     const t=R.g[y][i],px=i*T,py=y*T;
-    if(t===1){x.fillStyle='#262840';x.fillRect(px,py,T,T);x.fillStyle='#3a3d5c';x.fillRect(px,py,T,7);continue;}
+    const D=(R.deco||{})[y*9+i];
+    if(t===1&&(!D||D==='h')){x.fillStyle=D?'#1f5a34':'#262840';x.fillRect(px,py,T,T);x.fillStyle=D?'#2c7a47':'#3a3d5c';x.fillRect(px,py,T,7);
+      if((R.graf||{})[y*9+i]){x.font='900 13px Arial';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#d8402f';x.fillText('LCS',px+20,py+22);x.strokeStyle='#1f9d57';x.lineWidth=2;x.beginPath();x.moveTo(px+6,py+32);x.lineTo(px+34,py+30);x.stroke();}
+      continue;}
     if(ART.floor){x.imageSmoothingEnabled=false;x.drawImage(ART.floor,px,py,T,T);}else{x.fillStyle=(i+y)%2?'#d9d2c0':'#cfc7b3';x.fillRect(px,py,T,T);}
+    if(D==='g'||D==='tree'){x.fillStyle=(i+y)%2?'#3f8f55':'#398650';x.fillRect(px,py,T,T);}
+    else if(R.rz&&R.rz[y*9+i]&&!R.hostile){x.fillStyle='rgba(20,22,60,.13)';x.fillRect(px,py,T,T);}
     if(seen.has(y*9+i)){x.fillStyle='rgba(216,64,47,.22)';x.fillRect(px,py,T,T);}
+    if(D==='t'){x.fillStyle='#5d3d1e';x.fillRect(px+8,py+14,4,20);x.fillRect(px+28,py+14,4,20);x.fillStyle='#9b6b3d';x.fillRect(px+4,py+9,T-8,14);x.fillStyle='#b98450';x.fillRect(px+4,py+9,T-8,4);}
+    if(D==='c'){x.fillStyle='#262840';x.fillRect(px,py,T,6);x.fillStyle='#6b4a2a';x.fillRect(px,py+8,T,T-14);x.fillStyle='#b98450';x.fillRect(px,py+8,T,6);}
+    if(D==='tree'){x.fillStyle='#5d3d1e';x.fillRect(px+17,py+22,6,14);x.fillStyle='#1f5a34';x.beginPath();x.arc(px+20,py+16,14,0,7);x.fill();x.fillStyle='#2c7a47';x.beginPath();x.arc(px+16,py+12,7,0,7);x.fill();}
+    if(t===1)continue;
     if(t===2||t===3){x.fillStyle='#9b6b3d';x.fillRect(px+3,py+3,T-6,T-6);x.fillStyle='#7a5230';x.fillRect(px+3,py+3,T-6,5);
       if(t===3){x.fillStyle='#e9b824';x.fillRect(px+14,py+18,12,10);x.strokeStyle='#e9b824';x.lineWidth=2.5;x.beginPath();x.arc(px+20,py+18,4.5,Math.PI,0);x.stroke();}}
     if(t===3&&ART.lockdoor){x.fillStyle=(i+y)%2?'#d9d2c0':'#cfc7b3';x.fillRect(px,py,T,T);art(x,'lockdoor',px+20,py+39,30,38);}
@@ -1797,6 +1939,8 @@ document.addEventListener('click',e=>{
   else if(a==='town')townSheet();
   else if(a==='usespec'){useSpecial();if(S.raid){renderRaid();save();}else afterDay();}
   else if(a==='stairs'){stairs();renderRaid();save();}
+  else if(a==='tagwall'){tagWall();if(S.raid){renderRaid();save();}else afterDay();}
+  else if(a==='meet'){meet(+v,b.dataset.k);render();save();}
   else if(a==='nospec'){S.raid.use=null;renderRaid();}
   else if(a==='torch'){torch();renderRaid();save();}
   else if(a==='sleeper')sleeperSheet(+v);
@@ -1806,7 +1950,7 @@ document.addEventListener('click',e=>{
   else if(a==='buygas'){buyGas();render();}
   else if(a==='fence'){fenceLoot();render();}
   else if(a==='venue')siteSheet(+v);
-  else if(a==='talk'){talkAct(v);if(S.raid){renderRaid();save();}else afterDay();}
+  else if(a==='talk'){talkAct(v,b.dataset.k);if(S.raid){renderRaid();save();}else afterDay();}
   else if(a==='lawyer'){lawyer(v);render();}
   else if(a==='ransom'){ransom(+v);render();}
   else if(a==='release'){release(+v);render();}
@@ -1863,6 +2007,7 @@ function start(data){
   if(S.v===11){S.v=12;S.opt={ccs:'later',scs:true,night:false,one:false,drift:1,cash:100,city:0};}
   if(S.v===12){S.v=13;S.members.forEach(m=>{['firstaid','teaching','art','music','street'].forEach(k=>{if(m.sk[k]==null)m.sk[k]=1+rnd(4);});if(m.age==null)m.age=18+rnd(35);if(m.wound===undefined)m.wound=null;if(m.partner===undefined)m.partner=null;});S.scs.power=S.scs.power||0;}
   if(S.v===13){S.v=14;S.rep={known:Math.min(60,5+S.day/5),pos:50};S.fence=0;S.bodies=0;S.poll=-99;S.blog=0;S.terror=0;S.jury=0;const guns=S.members.filter(m=>(WEAPONS[m.weapon]||{}).loud).length+Object.keys(S.stash).filter(k=>(WEAPONS[k]||{}).loud).reduce((a,k)=>a+S.stash[k],0);S.ammo=guns*10;Object.keys(S.sleepers).forEach(k=>{if(typeof S.sleepers[k]!=='object')S.sleepers[k]={o:'influence',inf:0.6};});}
+  if(S.v===14){S.v=15;S.contacts=[];if(S.raid){S.raid.deco=S.raid.deco||{};S.raid.graf={};S.raid.ppl={};}}
   render();
   if(S.over)overSheet(); else if(!ok){suInit();setupSheet();} else if(!S.seen)helpSheet();
 }
