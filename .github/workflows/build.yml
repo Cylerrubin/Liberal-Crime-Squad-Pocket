@@ -32,6 +32,7 @@ jobs:
           name: LCS-Pocket-Windows
           path: desktop/dist/LCS-Pocket.exe
           if-no-files-found: error
+          retention-days: 1
 
   android:
     runs-on: ubuntu-latest
@@ -58,6 +59,7 @@ jobs:
           name: LCS-Pocket-Android
           path: LCS-Pocket.apk
           if-no-files-found: error
+          retention-days: 1
 
   release:
     needs: [windows, android]
