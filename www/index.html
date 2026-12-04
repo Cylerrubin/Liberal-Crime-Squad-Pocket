@@ -2124,10 +2124,11 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{if(S.raid&&S.raid.chase)drawChase();else if(S.raid)drawRaid();else if(tab==='city')drawCity();});
 if(!still)setInterval(()=>{tick++;if(!S||S.raid||tab!=='city'||document.hidden)return;drawCity();},700);
 
+const SAVEV=16;
 function start(data){
   let ok=false;
-  if(data&&(data.v>=2&&data.v<=14)){S=data;ok=true;}
-  else{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v>=2&&j.v<=14)){S=j;ok=true;}}catch(e){}}
+  if(data&&(data.v>=2&&data.v<=SAVEV)){S=data;ok=true;}
+  else{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v>=2&&j.v<=SAVEV)){S=j;ok=true;}}catch(e){}}
   if(!ok)newGame();
   if(S.v===2){S.v=3;S.hostages=[];S.sleepers={};}
   if(S.v===3){S.v=4;S.gov={pres:-1,senate:-1,house:-1,court:-2,presName:'Thurston Worthington'};S.hostages.forEach(h=>{if(h.hp==null){h.hp=10;h.method='talk';h.forced=0;}});}
